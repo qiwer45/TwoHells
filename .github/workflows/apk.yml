@@ -12,6 +12,7 @@ jobs:
       - name: Prepare
         run: |
           unzip -o TwoHells-android.zip
+          sed -i 's/MIDI WAVPACK)/MIDI WAVPACK GME)/' android/app/jni/CMakeLists.txt
           git clone --depth 1 -b release-2.30.9 https://github.com/libsdl-org/SDL deps/SDL
           git clone --depth 1 -b release-2.8.0 https://github.com/libsdl-org/SDL_mixer deps/SDL_mixer
           git clone --depth 1 -b release-2.2.0 https://github.com/libsdl-org/SDL_net deps/SDL_net
