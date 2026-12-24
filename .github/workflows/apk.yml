@@ -12,13 +12,16 @@ jobs:
       - name: Prepare
         run: |
           unzip -o TwoHells-android.zip
-          sed -i 's/MIDI WAVPACK)/MIDI WAVPACK GME)/' android/app/jni/CMakeLists.txt
+          F=android/app/jni/CMakeLists.txt
+          sed -i 's/MIDI WAVPACK)/MIDI WAVPACK GME)/' $F
+          sed -i 's/SDL2_mixer::SDL2_mixer SDL2_net::SDL2_net/SDL2_mixer::SDL2_mixer-static SDL2_net::SDL2_net-static/' $F
           git clone --depth 1 -b release-2.30.9 https://github.com/libsdl-org/SDL deps/SDL
           git clone --depth 1 -b release-2.8.0 https://github.com/libsdl-org/SDL_mixer deps/SDL_mixer
           git clone --depth 1 -b release-2.2.0 https://github.com/libsdl-org/SDL_net deps/SDL_net
           curl -fL -o fd.zip https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
           unzip -o -j fd.zip '*/freedoom2.wad' '*/COPYING.txt' -d android/app/src/main/assets
-      - run: gradle -p android assembleDebug
+      - name: Build
+        run: gradle -p android assembleDebug > build.log 2>&1 || { echo ===ERRORS===; grep -E -A4 'error:|CMake Error|What went wrong' build.log | head -60; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: TwoHells-apk
