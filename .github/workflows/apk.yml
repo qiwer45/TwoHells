@@ -15,6 +15,8 @@ jobs:
           F=android/app/jni/CMakeLists.txt
           sed -i 's/MIDI WAVPACK)/MIDI WAVPACK GME)/' $F
           sed -i 's/SDL2_mixer::SDL2_mixer SDL2_net::SDL2_net/SDL2_mixer::SDL2_mixer-static SDL2_net::SDL2_net-static/' $F
+          sed -i 's/set(SDL_SHARED ON)/set(SDL_SHARED ON CACHE BOOL "" FORCE)/' $F
+          sed -i 's/set(SDL_STATIC OFF)/set(SDL_STATIC OFF CACHE BOOL "" FORCE)/' $F
           git clone --depth 1 -b release-2.30.9 https://github.com/libsdl-org/SDL deps/SDL
           git clone --depth 1 -b release-2.8.0 https://github.com/libsdl-org/SDL_mixer deps/SDL_mixer
           git clone --depth 1 -b release-2.2.0 https://github.com/libsdl-org/SDL_net deps/SDL_net
