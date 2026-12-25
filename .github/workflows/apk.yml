@@ -10,18 +10,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - name: Prepare
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           unzip -o TwoHells-android.zip
-          F=android/app/jni/CMakeLists.txt
-          sed -i 's/MIDI WAVPACK)/MIDI WAVPACK GME)/' $F
-          sed -i 's/set(BUILD_SHARED_LIBS OFF)/set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)/' $F
-          sed -i 's/set(SDL_SHARED ON)/set(SDL_SHARED ON CACHE BOOL "" FORCE)/' $F
-          sed -i 's/set(SDL_STATIC OFF)/set(SDL_STATIC OFF CACHE BOOL "" FORCE)/' $F
-          sed -i 's/"SDL2", "main"/"SDL2", "SDL2_mixer", "SDL2_net", "main"/' android/app/src/main/java/game/twohells/GameActivity.java
-          sed -i 's/c++_shared/c++_shared\x27, \x27-DCMAKE_BUILD_TYPE=Release/' android/app/build.gradle
           git clone --depth 1 -b release-2.30.9 https://github.com/libsdl-org/SDL deps/SDL
           git clone --depth 1 -b release-2.8.0 https://github.com/libsdl-org/SDL_mixer deps/SDL_mixer
           git clone --depth 1 -b release-2.2.0 https://github.com/libsdl-org/SDL_net deps/SDL_net
+          gh release download v2.4.7 -R FluidSynth/fluidsynth -p '*android*.zip' -O fs.zip
+          unzip -q fs.zip -d deps/fluid
+          sudo apt-get update -q && sudo apt-get install -y timgm6mb-soundfont
+          cp /usr/share/sounds/sf2/TimGM6mb.sf2 android/app/src/main/assets/soundfont.sf2
           curl -fL -o fd.zip https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
           unzip -o -j fd.zip '*/freedoom2.wad' '*/COPYING.txt' -d android/app/src/main/assets
       - name: Build
